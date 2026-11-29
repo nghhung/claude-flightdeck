@@ -64,6 +64,8 @@ import {
   noteTool,
   PALETTES,
   LABELS,
+  moonGauge,
+  moonOf,
   SVG_COLORS,
   parseConfig,
   prettyModel,
@@ -260,6 +262,7 @@ export const register: Register = (on, options) => {
   const gateTitle = cfg.gateLabel === L.gate ? L.gateTitle : cfg.gateLabel
   // One frame colour where the palette has it (xianxia), else each panel's own colour.
   const B = (own: string) => C.frame ?? own
+  const gaugeOf = L.usesMoon ? moonGauge : gauge
   // tool.check carries no loop id; the tool.call around it does, keyed by the call's id.
   const callLoop = new Map<string, string | null>()
 
@@ -761,6 +764,8 @@ export const register: Register = (on, options) => {
     // A terminal's border row stands apart from the text above it; a graphical surface draws the
     // border flush against it, so the legend keeps one row of air there.
     const legendGap = isTerminal ? 0 : 1
+    // Where the blank row under the legend would be, the xianxia rule stands in: same row, same budget.
+    const hasDivider = legendGap > 0 && L.divider !== ''
 
     // A line of coloured pieces, drawn as a row of boxes the way the log draws its lines. A Text nesting
     // coloured Texts truncates as one line in a terminal, but the desktop app wraps each nested piece on its
@@ -798,15 +803,15 @@ export const register: Register = (on, options) => {
     // ---- main
     const effortN = { low: 1, medium: 2, high: 3, xhigh: 4, max: 4 }[m.effort] ?? 0
     const ctxFill = contextFill(u)
-    const ctxGauge = ctxFill.pct !== null ? gauge(ctxFill.pct, 10) : null
+    const ctxGauge = ctxFill.pct !== null ? gaugeOf(ctxFill.pct, 10) : null
     const mainPanel = (w: number) => (
-      <Box flexDirection="column" borderStyle="round" borderColor={B(C.main)} backgroundColor={C.panel} paddingX={1} width={w}>
+      <Box flexDirection="column" borderStyle={C.frame ? 'double' : 'round'} borderColor={B(C.main)} backgroundColor={C.panel} paddingX={1} width={w}>
         <Box justifyContent="space-between">
           <Text color={C.main} bold wrap="truncate">
             {modelName} · {L.mainTitle}
           </Text>
           <Box flexShrink={0}>
-            <Text color={m.isRunning ? C.main : C.dim}>{m.isRunning ? `● ${L.workingTitle}` : `○ ${L.idleTitle}`}</Text>
+            <Text color={m.isRunning ? C.main : C.dim}>{m.isRunning ? `● ${w >= 56 ? L.workingTitle : L.workingShort}` : `○ ${w >= 56 ? L.idleTitle : L.idleShort}`}</Text>
           </Box>
         </Box>
         {line(
@@ -814,8 +819,8 @@ export const register: Register = (on, options) => {
             {
               spans: [
                 { text: `${L.effort} `, dim: true },
-                { text: `${'▮'.repeat(effortN) + '▯'.repeat(4 - effortN)} `, color: C.main },
-                { text: m.effort || '—', color: C.main, bold: true },
+                { text: `${L.effortOn.repeat(effortN) + L.effortOff.repeat(4 - effortN)} `, color: C.main },
+                { text: L.realm(m.effort), color: C.main, bold: true },
               ],
             },
             m.mode ? { spans: [{ text: `${L.mode} ${m.mode}`, dim: true }] } : null,
@@ -833,6 +838,7 @@ export const register: Register = (on, options) => {
                     { text: ctxGauge.on, color: ctxFill.pct !== null && ctxFill.pct >= 80 ? C.warn : C.main },
                     { text: ctxGauge.off, color: C.faint },
                     { text: ` ${Math.round(ctxFill.pct ?? 0)}%`, bold: true },
+                    ...(L.ctxLow && (ctxFill.pct ?? 0) >= 80 ? [{ text: ` ${L.ctxLow}`, color: C.warn }] : []),
                   ],
                 },
                 u.tokens !== null ? { spans: [{ text: `${kTokens(u.tokens)}/${kTokens(ctxFill.window)}`, dim: true }] } : null,
@@ -846,16 +852,16 @@ export const register: Register = (on, options) => {
         {u.costUsd !== null || u.limits.length > 0
           ? line(
               [
-                u.costUsd !== null ? { spans: [{ text: fmtUsd(u.costUsd), color: C.text }] } : null,
+                u.costUsd !== null ? { spans: [{ text: L.money(fmtUsd(u.costUsd)), color: C.text }] } : null,
                 ...u.limits.slice(0, 2).map((l, i): Piece => {
-                  const lg = gauge(l.pct, 5)
+                  const lg = gaugeOf(l.pct, 5)
                   // The time to each reset where the line has room for it: both windows fit from 56 columns,
                   // so a wide pane's half column (59 at 120) has them; a window that doesn't fit is left out.
                   const resetIn = w >= 56 ? fmtResetIn(l.resetsAt, now) : ''
                   return {
                     lead: i > 0 ? 1 : u.costUsd !== null ? 2 : 0,
                     spans: [
-                      { text: `${limitLabel(l.kind)} `, dim: true },
+                      { text: `${L.limit(limitLabel(l.kind))} `, dim: true },
                       { text: lg.on, color: l.pct >= 80 ? C.warn : C.main },
                       { text: lg.off, color: C.faint },
                       { text: ` ${Math.round(l.pct)}%${resetIn ? ` ↻${resetIn}` : ''}`, dim: true },
@@ -985,7 +991,7 @@ export const register: Register = (on, options) => {
                     <Box width={12} flexShrink={0}>
                       <Text>
                         <Text color={verdictColor(c)}>{c.verdict === 'deny' ? '✗ ' : '■ '}</Text>
-                        <Text color={C.dim}>{c.verdict === 'rule' ? L.allowed : c.verdict === 'cleared' ? decider : c.verdict === 'ask' ? L.pending : L.denied}</Text>
+                        <Text color={C.dim}>{c.verdict === 'rule' ? L.allowedShort : c.verdict === 'cleared' ? decider : c.verdict === 'ask' ? L.pendingShort : L.deniedShort}</Text>
                       </Text>
                     </Box>
                     <Text dimColor={c.inSubagent} wrap="truncate">
@@ -1172,7 +1178,7 @@ export const register: Register = (on, options) => {
                   spans: [{ text: `${L.lastTurn} ${fmtDuration(r.durationMs)} · ${L.count(r.agents, 'agent')} · ${L.count(r.edits, 'edit')} · ${L.count(r.errors, 'error')}` }],
                   fill: true,
                 },
-                r.costDelta !== null ? { spans: [{ text: `· +${fmtUsd(r.costDelta)}`, color: C.main }] } : null,
+                r.costDelta !== null ? { spans: [{ text: `· +${L.money(fmtUsd(r.costDelta))}`, color: C.main }] } : null,
               ],
               w - 4,
             )
@@ -1301,7 +1307,7 @@ export const register: Register = (on, options) => {
       const live = [...cards.filter(c => c.status === 'running'), ...cards.filter(c => c.status !== 'running').reverse()].slice(0, 3)
       const counts = `${s.rule} ${L.allowed} · ${s.cleared} ${decider}${s.ask > 0 ? ` · ${s.ask} ${L.pending}` : ''} · ${s.deny} ${L.denied}`
       const strip = g.recent.slice(-Math.max(4, marksIn(W - cfg.gateLabel.length - 2 - counts.length, isTerminal)))
-      const mg = ctxFill.pct !== null ? gauge(ctxFill.pct, 6) : null
+      const mg = ctxFill.pct !== null ? gaugeOf(ctxFill.pct, 6) : null
       return (
         <Box flexDirection="column" width={W}>
           {line(
@@ -1309,7 +1315,7 @@ export const register: Register = (on, options) => {
               {
                 spans: [
                   { text: modelName, color: C.main, bold: true },
-                  { text: m.isRunning ? ` ● ${L.working}` : ` ○ ${L.idle}`, color: m.isRunning ? C.main : C.dim },
+                  { text: m.isRunning ? ` ● ${W >= 48 ? L.working : L.workingShort}` : ` ○ ${W >= 48 ? L.idle : L.idleShort}`, color: m.isRunning ? C.main : C.dim },
                 ],
               },
               mg
@@ -1325,7 +1331,7 @@ export const register: Register = (on, options) => {
                 : u.compactions > 0
                   ? { spans: [{ text: compactMark(u), color: C.amber }] }
                   : null,
-              u.costUsd !== null ? { spans: [{ text: `· ${fmtUsd(u.costUsd)}`, dim: true }] } : null,
+              u.costUsd !== null ? { spans: [{ text: `· ${L.money(fmtUsd(u.costUsd))}`, dim: true }] } : null,
               showArchitect ? { spans: [{ text: `· ${cfg.architectLabel.toLowerCase()} ${advising ? L.advising : a.consults.length}`, color: C.arch }] } : null,
             ],
             W,
@@ -1345,7 +1351,7 @@ export const register: Register = (on, options) => {
               <Box width={Math.max(6, W - 30)} flexShrink={0}>
                 <Text wrap="truncate">{cardTitle(c)}</Text>
               </Box>
-              {c.steps > 0 ? <Text dimColor>{`${L.ctxShort} ${kTokens(c.ctx)}`}</Text> : null}
+              {c.steps > 0 ? <Text dimColor>{`${L.ctxTiny} ${kTokens(c.ctx)}`}</Text> : null}
               {clock(`mini-clock-${c.id}`, c.spawnedAt, c.endedAt, C.dim)}
             </Box>
           ))}
@@ -1355,7 +1361,7 @@ export const register: Register = (on, options) => {
           {lp.length > 0 ? <Text dimColor wrap="truncate">{`${L.loopsLong} ${L.loopsCount(lp.length, lp.filter(l => isLoopActive(l, now)).length, true)}`}</Text> : null}
           {!m.isRunning && r ? (
             <Text dimColor wrap="truncate">
-              {`${L.lastTurn} ${fmtDuration(r.durationMs)} · ${L.count(r.agents, 'agent')} · ${L.count(r.edits, 'edit')} · ${L.count(r.errors, 'error')}${r.costDelta !== null ? ` · +${fmtUsd(r.costDelta)}` : ''}`}
+              {`${L.lastTurn} ${fmtDuration(r.durationMs)} · ${L.count(r.agents, 'agent')} · ${L.count(r.edits, 'edit')} · ${L.count(r.errors, 'error')}${r.costDelta !== null ? ` · +${L.money(fmtUsd(r.costDelta))}` : ''}`}
             </Text>
           ) : null}
         </Box>
@@ -1389,7 +1395,7 @@ export const register: Register = (on, options) => {
         {/* Below 40 columns the frame's own title names the pane, so the header starts at the model. */}
         {line(
           [
-            W >= 40 ? { spans: [{ text: 'FLIGHTDECK', bold: true }, { text: ' ·', color: C.dim, bold: true }] } : null,
+            W >= 40 ? { spans: [{ text: `${L.usesMoon && ctxFill.pct !== null ? `${moonOf(ctxFill.pct)} ` : ''}${L.title}`, bold: true }, { text: ' ·', color: C.dim, bold: true }] } : null,
             { spans: [{ text: modelName.toUpperCase(), color: C.main, bold: true }, { text: m.isRunning ? L.worksUpper : L.idleUpper, bold: true }] },
             showArchitect
               ? {
@@ -1405,7 +1411,7 @@ export const register: Register = (on, options) => {
           1,
           'center',
         )}
-        <Box key="legend" justifyContent="center" columnGap={2} marginBottom={legendGap}>
+        <Box key="legend" justifyContent="center" columnGap={2} marginBottom={hasDivider ? 0 : legendGap}>
           {legend.map(l => (
             <Box flexShrink={0}>
               <Text>
@@ -1415,6 +1421,11 @@ export const register: Register = (on, options) => {
             </Box>
           ))}
         </Box>
+        {hasDivider ? (
+          <Box key="divider" justifyContent="center">
+            <Text color={C.frame}>{L.divider}</Text>
+          </Box>
+        ) : null}
         {body}
         {svgLanes}
       </Box>

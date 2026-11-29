@@ -17,6 +17,12 @@ export type Labels = {
   idle: string
   workingTitle: string
   idleTitle: string
+  /** The same two without the English, for a pane too narrow to hold it. */
+  workingShort: string
+  idleShort: string
+  allowedShort: string
+  pendingShort: string
+  deniedShort: string
   worksUpper: string
   idleUpper: string
   effort: string
@@ -24,6 +30,22 @@ export type Labels = {
   req: string
   ctx: string
   ctxShort: string
+  /** The smallest form, for a row that has room for three letters. */
+  ctxTiny: string
+  /** Shown beside a nearly full context gauge ('' for none). */
+  ctxLow: string
+  title: string
+  /** A centred rule under the header ('' for none). */
+  divider: string
+  usesMoon: boolean
+  effortOn: string
+  effortOff: string
+  /** The effort setting as the pane names it. */
+  realm: (effort: string) => string
+  /** A formatted amount (`$23.40`) as the pane writes money. */
+  money: (usd: string) => string
+  /** A rate-limit window's short name (`5h`) as the pane writes it. */
+  limit: (label: string) => string
   out: string
   estimated: string
   lastReq: string
@@ -92,6 +114,11 @@ export const ENGLISH: Labels = {
   idle: 'idle',
   workingTitle: 'working',
   idleTitle: 'idle',
+  workingShort: 'working',
+  idleShort: 'idle',
+  allowedShort: 'allowed',
+  pendingShort: 'pending',
+  deniedShort: 'denied',
   worksUpper: ' WORKS',
   idleUpper: ' IDLE',
   effort: 'effort',
@@ -99,6 +126,16 @@ export const ENGLISH: Labels = {
   req: 'req',
   ctx: 'ctx',
   ctxShort: 'ctx',
+  ctxTiny: 'ctx',
+  ctxLow: '',
+  title: 'FLIGHTDECK',
+  divider: '',
+  usesMoon: false,
+  effortOn: '▮',
+  effortOff: '▯',
+  realm: effort => effort || '—',
+  money: usd => usd,
+  limit: label => label,
   out: 'out',
   estimated: '(estimated)',
   lastReq: 'last req',
@@ -160,6 +197,9 @@ const bi = (vi: string, en: string) => `${vi} "${en}"`
 /** A status word followed by its original English name in parentheses. */
 const bp = (vi: string, en: string) => `${vi} (${en})`
 
+/** Effort is the cultivation realm: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần. */
+const REALMS: Record<string, string> = { low: 'Luyện Khí', medium: 'Trúc Cơ', high: 'Kim Đan', xhigh: 'Nguyên Anh', max: 'Hóa Thần' }
+
 const UNITS_VI: Record<Unit, string> = { agent: 'phân thần', edit: 'lần sửa', error: 'lỗi' }
 
 /** Xianxia HUD: main agent is the Bản Tôn, subagents are Phân Thần / Đệ Tử, context is Linh Lực, tools are Pháp Bảo. */
@@ -174,13 +214,28 @@ export const XIANXIA: Labels = {
   idle: bp('Tĩnh Tọa', 'idle'),
   workingTitle: bp('Đang Vận Công', 'working'),
   idleTitle: bp('Tĩnh Tọa', 'idle'),
+  workingShort: 'Đang Vận Công',
+  idleShort: 'Tĩnh Tọa',
+  allowedShort: 'cho phép',
+  pendingShort: 'chờ lệnh',
+  deniedShort: 'bị chặn',
   worksUpper: ' ĐANG VẬN CÔNG',
   idleUpper: ' TĨNH TỌA',
-  effort: bi('Công Lực', 'effort'),
-  mode: bi('Thế', 'mode'),
+  effort: 'Công Lực',
+  mode: 'Thế',
   req: 'lượt',
-  ctx: bi('Linh Lực', 'ctx'),
+  ctx: 'Linh Lực',
   ctxShort: 'Linh Lực',
+  ctxTiny: 'lực',
+  ctxLow: '(linh lực sắp cạn)',
+  title: '✦ KIẾM ĐÀI ✦',
+  divider: '───── ☯ ─────',
+  usesMoon: true,
+  effortOn: '◆',
+  effortOff: '◇',
+  realm: effort => REALMS[effort] ?? (effort || '—'),
+  money: usd => `${usd.replace('$', '')} linh thạch`,
+  limit: label => label.replace(/^5h/, 'Tiểu Chu Thiên').replace(/^7d/, 'Đại Chu Thiên'),
   out: 'xuất',
   estimated: '(ước tính)',
   lastReq: 'lượt trước',
@@ -188,7 +243,7 @@ export const XIANXIA: Labels = {
   onCall: bp('sẵn sàng', 'on call'),
   advisingUpper: ' ĐANG CHỈ ĐIỂM',
   onCallUpper: ' SẴN SÀNG',
-  consults: bi('lần thỉnh giáo', 'consults'),
+  consults: 'lần thỉnh giáo',
   consultingSince: clock => `đang thỉnh giáo từ ${clock}`,
   lastConsult: (ago, took) => `lần cuối ${ago} trước · mất ${took}`,
   notConsulted: 'chưa thỉnh giáo',
@@ -198,12 +253,12 @@ export const XIANXIA: Labels = {
   checks: 'lượt kiểm',
   noChecks: 'chưa có lượt kiểm',
   allowed: bp('cho phép', 'allowed'),
-  classifier: 'trận tự duyệt',
+  classifier: 'tự duyệt',
   you: 'chủ nhân',
-  pending: bp('chờ duyệt', 'pending'),
-  denied: bp('từ chối', 'denied'),
+  pending: bp('chờ lệnh', 'pending'),
+  denied: bp('bị chặn', 'denied'),
   dimInSubagents: 'mờ: trong phân thần',
-  buckets: { file: bi('Thư Tịch', 'file'), shell: bi('Pháp Bảo', 'shell'), other: bi('Linh Vật', 'other') },
+  buckets: { file: 'Thư Tịch', shell: 'Pháp Bảo', other: 'Linh Vật' },
   agentsLegend: 'phân thần',
   agentsNarrow: (running, total) => `Phân Thần · ${running}/${total}`,
   agentsWide: (running, total) => `${bi('Phân Thần / Đệ Tử', 'subagents')} · ${running} đang vận công · ${total} tổng`,
@@ -213,18 +268,18 @@ export const XIANXIA: Labels = {
   starting: 'đang khởi động…',
   stepsShort: 'bước',
   steps: 'bước',
-  status: { running: bp('đang vận công', 'running'), done: bp('hoàn tất', 'done'), failed: bp('thất bại', 'failed') },
+  status: { running: bp('bế quan', 'running'), done: bp('xuất quan', 'done'), failed: bp('tẩu hỏa nhập ma', 'failed') },
   noToolCalls: 'chưa dùng pháp bảo',
-  loopsShort: 'vòng khác',
-  loopsLong: bi('vòng lặp khác', 'other loops'),
-  loopsCount: (seen, active, isNarrow) => (isNarrow ? `${seen} · ${active} đang vận công` : `${seen} đã thấy · ${active} đang vận công`),
+  loopsShort: 'vòng',
+  loopsLong: 'vòng khác',
+  loopsCount: (seen, active, isNarrow) => (isNarrow ? `${seen} · ${active} vận công` : `${seen} đã thấy · ${active} vận công`),
   moreAgents: n => `+${n} phân thần nữa · /flightdeck layout compact để xem hết`,
   backTo: model => `◐ trở về ${model} · lượt`,
-  lastTurn: 'lượt trước',
+  lastTurn: 'chiến tích',
   noTurn: 'chưa xong lượt nào',
   reviewing: who => `${who} đang duyệt trước khi xong (suy đoán)`,
-  sessionLog: bi('nhật ký tu luyện', 'session log'),
-  sessionLogAgent: `${bi('nhật ký tu luyện', 'session log')} · phân thần này`,
+  sessionLog: bi('Ngọc Giản', 'session log'),
+  sessionLogAgent: `${bi('Ngọc Giản', 'session log')} · phân thần này`,
   nothingYet: 'chưa có gì',
   count: (n, unit) => `${n} ${UNITS_VI[unit]}`,
   consulted: 'đã thỉnh giáo',

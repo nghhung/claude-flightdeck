@@ -374,6 +374,20 @@ export const gauge = (pct: number, width: number) => {
   return { on: '▰'.repeat(full), off: '▱'.repeat(width - full) }
 }
 
+/**
+ * A gauge of `width` moons, three states each: ○ empty, ◐ half, ● full (so 2 x width steps). Only glyphs
+ * that fall back well in every monospace face (○ ● ◐ already draw elsewhere in the pane) are used.
+ */
+export const moonGauge = (pct: number, width: number) => {
+  const steps = Math.max(0, Math.min(width * 2, Math.round((pct / 100) * width * 2)))
+  const full = Math.floor(steps / 2)
+  const half = steps % 2
+  return { on: '●'.repeat(full) + '◐'.repeat(half), off: '○'.repeat(width - full - half) }
+}
+
+/** One moon for a whole reading: the fuller the context, the fuller the moon. */
+export const moonOf = (pct: number) => (pct >= 80 ? '●' : pct >= 40 ? '◐' : '○')
+
 /** A rate-limit reading as the pane keeps it, its ISO reset time turned into ms since the epoch. */
 export const limitOf = (r: { kind: string; percentUsed: number; resetsAt?: string }) => {
   const at = r.resetsAt ? Date.parse(r.resetsAt) : NaN

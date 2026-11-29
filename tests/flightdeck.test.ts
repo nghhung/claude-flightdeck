@@ -29,6 +29,8 @@ import {
   fmtResetIn,
   fmtSpeed,
   gateSummary,
+  moonGauge,
+  moonOf,
   lanes,
   limitLabel,
   limitOf,
@@ -55,6 +57,7 @@ import {
   stepSpeed,
 } from '../hooks/core'
 import type { Check } from '../types'
+import { ENGLISH, XIANXIA } from '../hooks/labels'
 
 // The suite checks the author's behaviour in English words and theme colours, so each test starts on the
 // `theme` palette; the xianxia palette (this fork's default) has its own test below.
@@ -390,7 +393,26 @@ test('xianxia is the default palette: Vietnamese words, gold frames, jade-black 
   const title = await ui.find({ text: /· Bản Tôn "main"$/ })
   expect(title?.props.color).toBe('#38bdf8')
   expect(await ui.find({ text: /Tĩnh Tọa \(idle\)/ })).toBeDefined()
+  expect(await ui.find({ text: /KIẾM ĐÀI/ })).toBeDefined()
   await ui.unmount()
+})
+
+test('the moon gauge fills in halves, and the moon follows the reading', () => {
+  expect(moonGauge(0, 5)).toEqual({ on: '', off: '○○○○○' })
+  expect(moonGauge(50, 5)).toEqual({ on: '●●◐', off: '○○' })
+  expect(moonGauge(100, 5)).toEqual({ on: '●●●●●', off: '' })
+  expect([moonOf(10), moonOf(50), moonOf(90)]).toEqual(['○', '◐', '●'])
+})
+
+test('the xianxia words: effort is a realm, money is spirit stones, windows are Chu Thien, statuses carry the English', () => {
+  expect(['low', 'medium', 'high', 'xhigh', 'max', ''].map(XIANXIA.realm)).toEqual(['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', '—'])
+  expect(XIANXIA.money('$23.40')).toBe('23.40 linh thạch')
+  expect(XIANXIA.limit('5h')).toBe('Tiểu Chu Thiên')
+  expect(XIANXIA.limit('7d opus')).toBe('Đại Chu Thiên opus')
+  expect(XIANXIA.status.failed).toBe('tẩu hỏa nhập ma (failed)')
+  // The English set is the author's, untouched.
+  expect(ENGLISH.money('$1.00')).toBe('$1.00')
+  expect(ENGLISH.realm('high')).toBe('high')
 })
 
 test('subagents become cards, then swimlanes past the card limit; a card expands on its hotkey', async ($, on) => {
@@ -1305,7 +1327,7 @@ const busySession = async ($: Parameters<TestBody>[0], on: On) => {
   return clock
 }
 
-test('every panel fits the pane at every width from 24 columns, on every surface and placement, in lines a graphical surface keeps whole', { timeoutMs: 60_000 }, async ($, on) => {
+const everyPanelFits: TestBody = async ($, on) => {
   await busySession($, on)
   const failures: string[] = []
   const check = async (label: string) => {
@@ -1343,7 +1365,10 @@ test('every panel fits the pane at every width from 24 columns, on every surface
   }
   // One line per panel and width that spills, the surface left out (they draw the same boxes).
   expect([...new Set(failures.map(f => f.replace(/ (terminal|desktop|vscode|mobile) /, ' ')))]).toEqual([])
-})
+}
+
+test('every panel fits the pane at every width from 24 columns, on every surface and placement, in lines a graphical surface keeps whole', { timeoutMs: 60_000 }, everyPanelFits)
+test('the xianxia palette fits every width too: moons, realms, spirit stones, the divider and the double frame', { timeoutMs: 60_000, options: { palette: 'xianxia' } }, everyPanelFits)
 
 test('a single agent card fits from 24 columns, and the time axis scales to the pane', async ($, on) => {
   const clock = engine(on)
