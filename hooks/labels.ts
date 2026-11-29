@@ -8,15 +8,22 @@ export type Unit = 'agent' | 'edit' | 'error'
 export type Labels = {
   architect: string
   gate: string
+  /** The same names with the original English after them, for the panels' own headers. */
+  architectTitle: string
+  gateTitle: string
   main: string
+  mainTitle: string
   working: string
   idle: string
+  workingTitle: string
+  idleTitle: string
   worksUpper: string
   idleUpper: string
   effort: string
   mode: string
   req: string
   ctx: string
+  ctxShort: string
   out: string
   estimated: string
   lastReq: string
@@ -77,15 +84,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export const ENGLISH: Labels = {
   architect: 'ARCHITECT',
   gate: 'GATE',
+  architectTitle: 'ARCHITECT',
+  gateTitle: 'GATE',
   main: 'main',
+  mainTitle: 'main',
   working: 'working',
   idle: 'idle',
+  workingTitle: 'working',
+  idleTitle: 'idle',
   worksUpper: ' WORKS',
   idleUpper: ' IDLE',
   effort: 'effort',
   mode: 'mode',
   req: 'req',
   ctx: 'ctx',
+  ctxShort: 'ctx',
   out: 'out',
   estimated: '(estimated)',
   lastReq: 'last req',
@@ -141,21 +154,30 @@ export const ENGLISH: Labels = {
   resumed: 'resumed',
 }
 
+/** A Vietnamese term followed by its original English name in double quotes. */
+const bi = (vi: string, en: string) => `${vi} "${en}"`
+
 const UNITS_VI: Record<Unit, string> = { agent: 'phân thần', edit: 'lần sửa', error: 'lỗi' }
 
 /** Xianxia HUD: main agent is the Bản Tôn, subagents are Phân Thần / Đệ Tử, context is Linh Lực, tools are Pháp Bảo. */
 export const XIANXIA: Labels = {
   architect: 'QUÂN SƯ',
   gate: 'CẤM CHẾ',
+  architectTitle: bi('QUÂN SƯ', 'ARCHITECT'),
+  gateTitle: bi('CẤM CHẾ', 'GATE'),
   main: 'Bản Tôn',
+  mainTitle: bi('Bản Tôn', 'main'),
   working: 'Đang Vận Công',
   idle: 'Tĩnh Tọa',
+  workingTitle: bi('Đang Vận Công', 'working'),
+  idleTitle: bi('Tĩnh Tọa', 'idle'),
   worksUpper: ' ĐANG VẬN CÔNG',
   idleUpper: ' TĨNH TỌA',
-  effort: 'Công Lực',
-  mode: 'Thế',
+  effort: bi('Công Lực', 'effort'),
+  mode: bi('Thế', 'mode'),
   req: 'lượt',
-  ctx: 'Linh Lực',
+  ctx: bi('Linh Lực', 'ctx'),
+  ctxShort: 'Linh Lực',
   out: 'xuất',
   estimated: '(ước tính)',
   lastReq: 'lượt trước',
@@ -163,13 +185,13 @@ export const XIANXIA: Labels = {
   onCall: 'sẵn sàng',
   advisingUpper: ' ĐANG CHỈ ĐIỂM',
   onCallUpper: ' SẴN SÀNG',
-  consults: 'lần thỉnh giáo',
+  consults: bi('lần thỉnh giáo', 'consults'),
   consultingSince: clock => `đang thỉnh giáo từ ${clock}`,
   lastConsult: (ago, took) => `lần cuối ${ago} trước · mất ${took}`,
   notConsulted: 'chưa thỉnh giáo',
   moments: { 'before a plan': 'trước khi lập kế', 'error repeats': 'lỗi lặp lại', 'before done': 'trước khi xong' },
   inferred: '(suy đoán)',
-  permissions: 'giới luật',
+  permissions: bi('giới luật', 'permissions'),
   checks: 'lượt kiểm',
   noChecks: 'chưa có lượt kiểm',
   allowed: 'cho phép',
@@ -178,10 +200,10 @@ export const XIANXIA: Labels = {
   pending: 'chờ duyệt',
   denied: 'từ chối',
   dimInSubagents: 'mờ: trong phân thần',
-  buckets: { file: 'Thư Tịch', shell: 'Pháp Bảo', other: 'Linh Vật' },
+  buckets: { file: bi('Thư Tịch', 'file'), shell: bi('Pháp Bảo', 'shell'), other: bi('Linh Vật', 'other') },
   agentsLegend: 'phân thần',
   agentsNarrow: (running, total) => `Phân Thần · ${running}/${total}`,
-  agentsWide: (running, total) => `Phân Thần / Đệ Tử · ${running} đang vận công · ${total} tổng`,
+  agentsWide: (running, total) => `${bi('Phân Thần / Đệ Tử', 'subagents')} · ${running} đang vận công · ${total} tổng`,
   expand: 'mở rộng',
   noSubagents: 'chưa có phân thần',
   earlier: n => `+${n} trước đó`,
@@ -191,15 +213,15 @@ export const XIANXIA: Labels = {
   status: { running: 'đang vận công', done: 'hoàn tất', failed: 'thất bại' },
   noToolCalls: 'chưa dùng pháp bảo',
   loopsShort: 'vòng khác',
-  loopsLong: 'vòng lặp khác',
+  loopsLong: bi('vòng lặp khác', 'other loops'),
   loopsCount: (seen, active, isNarrow) => (isNarrow ? `${seen} · ${active} đang vận công` : `${seen} đã thấy · ${active} đang vận công`),
   moreAgents: n => `+${n} phân thần nữa · /flightdeck layout compact để xem hết`,
   backTo: model => `◐ trở về ${model} · lượt`,
   lastTurn: 'lượt trước',
   noTurn: 'chưa xong lượt nào',
   reviewing: who => `${who} đang duyệt trước khi xong (suy đoán)`,
-  sessionLog: 'nhật ký tu luyện',
-  sessionLogAgent: 'nhật ký tu luyện · phân thần này',
+  sessionLog: bi('nhật ký tu luyện', 'session log'),
+  sessionLogAgent: `${bi('nhật ký tu luyện', 'session log')} · phân thần này`,
   nothingYet: 'chưa có gì',
   count: (n, unit) => `${n} ${UNITS_VI[unit]}`,
   consulted: 'đã thỉnh giáo',

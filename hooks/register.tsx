@@ -166,7 +166,7 @@ async function refreshStatus($: EngineInterface, cfg: Config) {
   const ctxFill = contextFill(u)
   const words = LABELS[cfg.palette]
   const parts = [
-    ctxFill.pct !== null ? `${words.ctx} ${Math.round(ctxFill.pct)}%` : null,
+    ctxFill.pct !== null ? `${words.ctxShort} ${Math.round(ctxFill.pct)}%` : null,
     cards.length > 0 ? `${words.agentsLegend} ${running}/${cards.length}` : null,
     a.consults.length > 0 || a.ids.length > 0 ? `${cfg.architectLabel.toLowerCase()} ${isAdvising(a) ? words.advising : a.consults.length}` : null,
     s.deny > 0 ? `${words.denied} ${s.deny}` : null,
@@ -255,6 +255,9 @@ export const register: Register = (on, options) => {
   const cfg = parseConfig(options)
   const C = PALETTES[cfg.palette]
   const L = LABELS[cfg.palette]
+  // A panel's header names its role with the English after it, unless the person set their own label.
+  const archTitle = cfg.architectLabel === L.architect ? L.architectTitle : cfg.architectLabel
+  const gateTitle = cfg.gateLabel === L.gate ? L.gateTitle : cfg.gateLabel
   // One frame colour where the palette has it (xianxia), else each panel's own colour.
   const B = (own: string) => C.frame ?? own
   // tool.check carries no loop id; the tool.call around it does, keyed by the call's id.
@@ -800,10 +803,10 @@ export const register: Register = (on, options) => {
       <Box flexDirection="column" borderStyle="round" borderColor={B(C.main)} backgroundColor={C.panel} paddingX={1} width={w}>
         <Box justifyContent="space-between">
           <Text color={C.main} bold wrap="truncate">
-            {modelName} · {L.main}
+            {modelName} · {L.mainTitle}
           </Text>
           <Box flexShrink={0}>
-            <Text color={m.isRunning ? C.main : C.dim}>{m.isRunning ? `● ${L.working}` : `○ ${L.idle}`}</Text>
+            <Text color={m.isRunning ? C.main : C.dim}>{m.isRunning ? `● ${L.workingTitle}` : `○ ${L.idleTitle}`}</Text>
           </Box>
         </Box>
         {line(
@@ -876,7 +879,7 @@ export const register: Register = (on, options) => {
         <Box flexDirection="column" borderStyle="round" borderColor={B(C.arch)} backgroundColor={C.panel} paddingX={1} width={w}>
           <Box justifyContent="space-between">
             <Text color={C.arch} bold wrap="truncate">
-              {cfg.architectLabel} · {advising ? L.advising : L.onCall}
+              {archTitle} · {advising ? L.advising : L.onCall}
             </Text>
             <Box flexShrink={0}>
               <Text>
@@ -947,7 +950,7 @@ export const register: Register = (on, options) => {
         <Box flexDirection="column" borderStyle="round" borderColor={B(C.gate)} backgroundColor={C.panel} paddingX={1} width={w}>
           <Box justifyContent="space-between">
             <Text color={C.gate} bold wrap="truncate">
-              {cfg.gateLabel} · {L.permissions}
+              {gateTitle} · {L.permissions}
             </Text>
             <Box flexShrink={0}>
               <Text dimColor>{`${s.total} ${L.checks}`}</Text>
@@ -1091,7 +1094,7 @@ export const register: Register = (on, options) => {
                     {sameModel ? c.type : `${c.type} · ${prettyModel(c.model)}`}
                   </Text>
                   <Text dimColor wrap="truncate">
-                    {c.steps > 0 ? `${L.ctx} ${kTokens(c.ctx)} · ${L.out} ${kTokens(c.out)} · ${c.steps} ${L.stepsShort}` : L.starting}
+                    {c.steps > 0 ? `${L.ctxShort} ${kTokens(c.ctx)} · ${L.out} ${kTokens(c.out)} · ${c.steps} ${L.stepsShort}` : L.starting}
                   </Text>
                   <Box columnGap={1}>
                     <Text color={c.lastStop === 'max_tokens' ? C.warn : statusColor(c)}>
@@ -1312,7 +1315,7 @@ export const register: Register = (on, options) => {
               mg
                 ? {
                     spans: [
-                      { text: `· ${L.ctx} `, dim: true },
+                      { text: `· ${L.ctxShort} `, dim: true },
                       { text: mg.on, color: (ctxFill.pct ?? 0) >= 80 ? C.warn : C.main },
                       { text: mg.off, color: C.faint },
                       { text: ` ${Math.round(ctxFill.pct ?? 0)}%` },
@@ -1342,7 +1345,7 @@ export const register: Register = (on, options) => {
               <Box width={Math.max(6, W - 30)} flexShrink={0}>
                 <Text wrap="truncate">{cardTitle(c)}</Text>
               </Box>
-              {c.steps > 0 ? <Text dimColor>{`${L.ctx} ${kTokens(c.ctx)}`}</Text> : null}
+              {c.steps > 0 ? <Text dimColor>{`${L.ctxShort} ${kTokens(c.ctx)}`}</Text> : null}
               {clock(`mini-clock-${c.id}`, c.spawnedAt, c.endedAt, C.dim)}
             </Box>
           ))}
