@@ -389,7 +389,7 @@ test('xianxia is the default palette: Vietnamese words, gold frames, jade-black 
   const ui = await $.ui.mount({ ...pane(64), surface: 'terminal' })
   const title = await ui.find({ text: /· Bản Tôn "main"$/ })
   expect(title?.props.color).toBe('#38bdf8')
-  expect(await ui.find({ text: /Tĩnh Tọa "idle"/ })).toBeDefined()
+  expect(await ui.find({ text: /Tĩnh Tọa \(idle\)/ })).toBeDefined()
   await ui.unmount()
 })
 

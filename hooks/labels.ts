@@ -157,6 +157,9 @@ export const ENGLISH: Labels = {
 /** A Vietnamese term followed by its original English name in double quotes. */
 const bi = (vi: string, en: string) => `${vi} "${en}"`
 
+/** A status word followed by its original English name in parentheses. */
+const bp = (vi: string, en: string) => `${vi} (${en})`
+
 const UNITS_VI: Record<Unit, string> = { agent: 'phân thần', edit: 'lần sửa', error: 'lỗi' }
 
 /** Xianxia HUD: main agent is the Bản Tôn, subagents are Phân Thần / Đệ Tử, context is Linh Lực, tools are Pháp Bảo. */
@@ -167,10 +170,10 @@ export const XIANXIA: Labels = {
   gateTitle: bi('CẤM CHẾ', 'GATE'),
   main: 'Bản Tôn',
   mainTitle: bi('Bản Tôn', 'main'),
-  working: 'Đang Vận Công',
-  idle: 'Tĩnh Tọa',
-  workingTitle: bi('Đang Vận Công', 'working'),
-  idleTitle: bi('Tĩnh Tọa', 'idle'),
+  working: bp('Đang Vận Công', 'working'),
+  idle: bp('Tĩnh Tọa', 'idle'),
+  workingTitle: bp('Đang Vận Công', 'working'),
+  idleTitle: bp('Tĩnh Tọa', 'idle'),
   worksUpper: ' ĐANG VẬN CÔNG',
   idleUpper: ' TĨNH TỌA',
   effort: bi('Công Lực', 'effort'),
@@ -181,8 +184,8 @@ export const XIANXIA: Labels = {
   out: 'xuất',
   estimated: '(ước tính)',
   lastReq: 'lượt trước',
-  advising: 'đang chỉ điểm',
-  onCall: 'sẵn sàng',
+  advising: bp('đang chỉ điểm', 'advising'),
+  onCall: bp('sẵn sàng', 'on call'),
   advisingUpper: ' ĐANG CHỈ ĐIỂM',
   onCallUpper: ' SẴN SÀNG',
   consults: bi('lần thỉnh giáo', 'consults'),
@@ -194,11 +197,11 @@ export const XIANXIA: Labels = {
   permissions: bi('giới luật', 'permissions'),
   checks: 'lượt kiểm',
   noChecks: 'chưa có lượt kiểm',
-  allowed: 'cho phép',
+  allowed: bp('cho phép', 'allowed'),
   classifier: 'trận tự duyệt',
   you: 'chủ nhân',
-  pending: 'chờ duyệt',
-  denied: 'từ chối',
+  pending: bp('chờ duyệt', 'pending'),
+  denied: bp('từ chối', 'denied'),
   dimInSubagents: 'mờ: trong phân thần',
   buckets: { file: bi('Thư Tịch', 'file'), shell: bi('Pháp Bảo', 'shell'), other: bi('Linh Vật', 'other') },
   agentsLegend: 'phân thần',
@@ -210,7 +213,7 @@ export const XIANXIA: Labels = {
   starting: 'đang khởi động…',
   stepsShort: 'bước',
   steps: 'bước',
-  status: { running: 'đang vận công', done: 'hoàn tất', failed: 'thất bại' },
+  status: { running: bp('đang vận công', 'running'), done: bp('hoàn tất', 'done'), failed: bp('thất bại', 'failed') },
   noToolCalls: 'chưa dùng pháp bảo',
   loopsShort: 'vòng khác',
   loopsLong: bi('vòng lặp khác', 'other loops'),
