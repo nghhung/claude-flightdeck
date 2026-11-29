@@ -61,7 +61,7 @@ import type { Check } from '../types'
 const test = ((name: string, second: unknown, third?: unknown) =>
   third === undefined
     ? baseTest(name, { options: { palette: 'theme' } }, second as never)
-    : baseTest(name, { ...(second as object), options: { palette: 'theme', ...((second as { options?: object }).options ?? {}) } } as never, third as never)) as typeof baseTest
+    : baseTest(name, { ...(second as object), options: { palette: 'theme', ...((second as { options?: object }).options ?? {}) } } as never, third as never)) as unknown as typeof baseTest
 
 // ---------------------------------------------------------------- pure behaviour
 

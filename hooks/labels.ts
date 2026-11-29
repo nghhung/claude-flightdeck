@@ -146,7 +146,7 @@ const UNITS_VI: Record<Unit, string> = { agent: 'phân thần', edit: 'lần s�
 /** Xianxia HUD: main agent is the Bản Tôn, subagents are Phân Thần / Đệ Tử, context is Linh Lực, tools are Pháp Bảo. */
 export const XIANXIA: Labels = {
   architect: 'QUÂN SƯ',
-  gate: 'SƠN MÔN',
+  gate: 'CẤM CHẾ',
   main: 'Bản Tôn',
   working: 'Đang Vận Công',
   idle: 'Tĩnh Tọa',
@@ -169,7 +169,7 @@ export const XIANXIA: Labels = {
   notConsulted: 'chưa thỉnh giáo',
   moments: { 'before a plan': 'trước khi lập kế', 'error repeats': 'lỗi lặp lại', 'before done': 'trước khi xong' },
   inferred: '(suy đoán)',
-  permissions: 'cấm chế',
+  permissions: 'giới luật',
   checks: 'lượt kiểm',
   noChecks: 'chưa có lượt kiểm',
   allowed: 'cho phép',

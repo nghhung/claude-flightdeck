@@ -35,7 +35,7 @@
     },
     "gateLabel": {
       "title": "Gate label",
-      "description": "Name shown for the permission panel. Leave blank to follow the palette (GATE, or SƠN MÔN for xianxia)",
+      "description": "Name shown for the permission panel. Leave blank to follow the palette (GATE, or CẤM CHẾ for xianxia)",
       "type": "string",
       "default": ""
     },
