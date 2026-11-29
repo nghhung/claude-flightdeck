@@ -29,15 +29,15 @@
     },
     "architectLabel": {
       "title": "Architect label",
-      "description": "Name shown for the architect role",
+      "description": "Name shown for the architect role. Leave blank to follow the palette (ARCHITECT, or QUÂN SƯ for xianxia)",
       "type": "string",
-      "default": "ARCHITECT"
+      "default": ""
     },
     "gateLabel": {
       "title": "Gate label",
-      "description": "Name shown for the permission panel",
+      "description": "Name shown for the permission panel. Leave blank to follow the palette (GATE, or SƠN MÔN for xianxia)",
       "type": "string",
-      "default": "GATE"
+      "default": ""
     },
     "panels": {
       "title": "Panels",
@@ -93,13 +93,14 @@
     },
     "palette": {
       "title": "Palette",
-      "description": "theme follows your Claude Code theme (light, dark, colour-blind); pastel is fixed colours tuned for dark terminals",
+      "description": "xianxia is the Vietnamese xianxia HUD (jade-black panels, gold frames, matching words); theme follows your Claude Code theme (light, dark, colour-blind); pastel is fixed colours tuned for dark terminals. theme and pastel keep the original English words",
       "type": "string",
       "options": [
+        "xianxia",
         "theme",
         "pastel"
       ],
-      "default": "theme"
+      "default": "xianxia"
     },
     "openOnStart": {
       "title": "Open on start",

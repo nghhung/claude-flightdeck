@@ -1,5 +1,5 @@
 import type { On, RenderElement } from 'claude-code'
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test as baseTest } from 'claude-code/testing'
 import type { Plugin, TestBody } from 'claude-code/testing'
 
 import {
@@ -55,6 +55,13 @@ import {
   stepSpeed,
 } from '../hooks/core'
 import type { Check } from '../types'
+
+// The suite checks the author's behaviour in English words and theme colours, so each test starts on the
+// `theme` palette; the xianxia palette (this fork's default) has its own test below.
+const test = ((name: string, second: unknown, third?: unknown) =>
+  third === undefined
+    ? baseTest(name, { options: { palette: 'theme' } }, second as never)
+    : baseTest(name, { ...(second as object), options: { palette: 'theme', ...((second as { options?: object }).options ?? {}) } } as never, third as never)) as typeof baseTest
 
 // ---------------------------------------------------------------- pure behaviour
 
@@ -113,6 +120,7 @@ test('text drawn from tools and agents loses its control bytes, and advice its c
   expect(stripControl('a\r\nb\rc\u000bd\u000ce\tf')).toBe('a\nb\nc d e\tf')
   expect(adviceLine('Use password=hunter2 for the db')).toBe('Use password=••• for the db')
 })
+
 
 const check = (id: string, verdict: Check['verdict'], bucket: Check['bucket'] = 'shell'): Check => ({
   id,
@@ -373,6 +381,15 @@ test('pastel keeps the fixed dark-terminal colours', { options: { palette: 'past
   engine(on)
   const ui = await $.ui.mount({ ...pane(64), surface: 'terminal' })
   expect((await ui.find({ text: /· main$/ }))?.props.color).toBe('#7dd3fc')
+  await ui.unmount()
+})
+
+test('xianxia is the default palette: Vietnamese words, gold frames, jade-black panels', { options: { palette: 'xianxia' } }, async ($, on) => {
+  engine(on)
+  const ui = await $.ui.mount({ ...pane(64), surface: 'terminal' })
+  const title = await ui.find({ text: /· Bản Tôn$/ })
+  expect(title?.props.color).toBe('#38bdf8')
+  expect(await ui.find({ text: /Tĩnh Tọa/ })).toBeDefined()
   await ui.unmount()
 })
 

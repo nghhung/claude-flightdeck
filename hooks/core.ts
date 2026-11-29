@@ -20,6 +20,8 @@ import type {
   Usage,
   View,
 } from '../types'
+import { ENGLISH, XIANXIA } from './labels'
+import type { Labels } from './labels'
 
 export const SCHEMA_VERSION = 2
 
@@ -135,10 +137,12 @@ export const parseConfig = (o: Readonly<Record<string, unknown>>): Config => {
   const layout = str('layout', 'auto')
   const max = typeof o.maxCards === 'number' ? Math.round(o.maxCards) : 3
   const cols = typeof o.paneColumns === 'number' && Number.isFinite(o.paneColumns) ? Math.round(o.paneColumns) : 66
+  const palette: Palette = ((p: string): Palette => (p === 'theme' || p === 'pastel' ? p : 'xianxia'))(str('palette', 'xianxia'))
+  const words = LABELS[palette]
   return {
     architect: safeRegExp(str('architectPattern', ''), 'advisor|architect'),
-    architectLabel: str('architectLabel', 'ARCHITECT'),
-    gateLabel: str('gateLabel', 'GATE'),
+    architectLabel: str('architectLabel', words.architect),
+    gateLabel: str('gateLabel', words.gate),
     panels: panels.length > 0 ? [...new Set(panels)] : [...PANELS],
     motion: str('motion', 'while-active') !== 'off',
     moments: bool('moments', true),
@@ -147,7 +151,7 @@ export const parseConfig = (o: Readonly<Record<string, unknown>>): Config => {
     // The body clamps its drawing at 40 columns, so a narrower dock would only clip it.
     paneColumns: Math.max(40, cols),
     layout: layout === 'compact' || layout === 'wide' || layout === 'mini' ? layout : 'auto',
-    palette: str('palette', 'theme') === 'pastel' ? 'pastel' : 'theme',
+    palette,
     openOnStart: bool('openOnStart', true),
     statusLine: bool('statusLine', true),
   }
@@ -155,8 +159,14 @@ export const parseConfig = (o: Readonly<Record<string, unknown>>): Config => {
 
 // ---------------------------------------------------------------- palette
 
-export type Palette = 'theme' | 'pastel'
-export type Colors = Record<'main' | 'agent' | 'gate' | 'cleared' | 'arch' | 'amber' | 'warn' | 'dim' | 'faint' | 'text', string>
+export type Palette = 'theme' | 'pastel' | 'xianxia'
+export type Colors = Record<'main' | 'agent' | 'gate' | 'cleared' | 'arch' | 'amber' | 'warn' | 'dim' | 'faint' | 'text', string> & {
+  /** One border colour for every panel (the other palettes colour each panel's border by its kind). */
+  frame?: string
+  /** The pane's own background, and the background of each panel on it. */
+  bg?: string
+  panel?: string
+}
 
 /**
  * `theme` names the person's own theme colours (they follow light, dark and colour-blind themes);
@@ -175,6 +185,23 @@ export const PALETTES: Record<Palette, Colors> = {
     faint: 'subtle',
     text: 'text',
   },
+  // Xianxia HUD, matching the xianxia-sword-moon theme: deep jade-black ground, antique gold frames,
+  // sword-qi blue and elixir gold as the two accents.
+  xianxia: {
+    main: '#38bdf8',
+    agent: '#7fd8e8',
+    gate: '#5fbf8a',
+    cleared: '#5eead4',
+    arch: '#a78bfa',
+    amber: '#eab308',
+    warn: '#e5646a',
+    dim: '#7a93a6',
+    faint: '#3a4f5f',
+    text: '#dce6ec',
+    frame: '#c59b6d',
+    bg: '#091118',
+    panel: '#101c26',
+  },
   pastel: {
     main: '#7dd3fc',
     agent: '#93c5fd',
@@ -188,6 +215,9 @@ export const PALETTES: Record<Palette, Colors> = {
     text: '#e5e7eb',
   },
 }
+
+/** The words each palette goes with: the author's English, or the Vietnamese xianxia set. */
+export const LABELS: Record<Palette, Labels> = { theme: ENGLISH, pastel: ENGLISH, xianxia: XIANXIA }
 
 /** SVG cannot name theme keys: mid-tone colours that read on light and dark backgrounds. */
 export const SVG_COLORS = { running: '#3b82f6', done: '#16a34a', failed: '#dc2626', other: '#8b5cf6', label: '#6b7280' }

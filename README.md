@@ -140,7 +140,7 @@ In `/config`, or under `pluginConfigs[<id>].options` in your user `settings.json
 | `paneColumns` | `66` | columns the docked pane asks for, 40 or more. Claude Code caps the dock at 45% of the terminal, and a width you dragged it to, in this session or an earlier one, wins. The wide layout starts at 110, so it needs a terminal of about 245 columns, or `layout: wide` |
 | `motion` | `while-active` | `off` keeps connectors still |
 | `moments` | `true` | show the inferred consult moments |
-| `palette` | `theme` | `pastel` uses fixed colours tuned for dark terminals |
+| `palette` | `xianxia` | `xianxia` is this fork's Vietnamese xianxia HUD; `theme` follows your Claude Code theme and `pastel` uses fixed colours tuned for dark terminals (both keep the original English words) |
 | `openOnStart` | `true` | ask to open the pane when a session starts |
 | `statusLine` | `true` | context, running agents, consults and denials in the status line |
 
@@ -158,7 +158,7 @@ In `/config`, or under `pluginConfigs[<id>].options` in your user `settings.json
 
 **Options seem ignored.** Check the key in your user `settings.json`: `pluginConfigs["flightdeck@claude-flightdeck"]` when installed, `pluginConfigs["flightdeck"]` with `--plugin-dir`. See [Configure](#configure).
 
-**Colours look wrong.** Set `palette` to `pastel` in `/config`.
+**Colours look wrong.** Set `palette` to `pastel` (or `theme`) in `/config`.
 
 **It's too much motion.** Set `motion` to `off`.
 
