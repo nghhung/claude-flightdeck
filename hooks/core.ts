@@ -199,8 +199,9 @@ export const PALETTES: Record<Palette, Colors> = {
     faint: '#3a4f5f',
     text: '#dce6ec',
     frame: '#c59b6d',
-    bg: '#091118',
-    panel: '#101c26',
+    // Clear pane and see-through panels (#101c26 at about 35%), so the xianxia backdrop shows behind the dashboard.
+    bg: 'transparent',
+    panel: '#101c2659',
   },
   pastel: {
     main: '#7dd3fc',
