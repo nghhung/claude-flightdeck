@@ -1,9 +1,11 @@
-# Flightdeck
+# Kiếm Đài (Flightdeck, xianxia fork)
+
+> **Kiếm Đài** is a Vietnamese xianxia fork of [Flightdeck](https://github.com/scasella/claude-flightdeck) by Stephen Casella (MIT). It keeps every tracking feature and shortcut of the original, and restyles the dashboard: jade-black see-through panels with gold frames, Vietnamese cultivation words with the English alongside (Bản Tôn, Phân Thần, Linh Lực, CẤM CHẾ...), moon gauges, realms for effort and spirit stones for cost. Install it under the name `kiem-dai`, so it does not clash with the original `flightdeck`; set `palette` to `theme` or `pastel` in `/config` for the original English look.
 
 [![Release](https://img.shields.io/github/v/release/scasella/claude-flightdeck)](https://github.com/scasella/claude-flightdeck/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Claude Code 2.1.289+](https://img.shields.io/badge/Claude%20Code-2.1.289%2B%20mod-d97757.svg)](https://claude.com/blog/claude-code-mods)
-[![Listed on statuslin.es](https://img.shields.io/badge/listed%20on-statuslin.es-c96442)](https://statuslin.es/mods/flightdeck)
+[![Listed on statuslin.es](https://img.shields.io/badge/listed%20on-statuslin.es-c96442)](https://statuslin.es/mods/kiem-dai)
 
 **A Claude Code mod that puts a live agent dashboard in your terminal**: context and cost, an advisor timeline, every permission check, and your subagents as cards or swimlanes. Every number comes from a real session event, and nothing leaves your machine.
 
@@ -20,18 +22,18 @@
 Inside Claude Code (2.1.289 or later):
 
 ```
-/plugin marketplace add scasella/claude-flightdeck
-/plugin install flightdeck@claude-flightdeck
+/plugin marketplace add nghhung/claude-flightdeck
+/plugin install kiem-dai@kiem-dai
 /reload-plugins
-/flightdeck
+/kiem-dai
 ```
 
 <details>
 <summary><strong>From the terminal, or from a clone</strong></summary>
 
 ```sh
-claude plugin marketplace add scasella/claude-flightdeck
-claude plugin install flightdeck@claude-flightdeck
+claude plugin marketplace add nghhung/claude-flightdeck
+claude plugin install kiem-dai@kiem-dai
 ```
 
 Or load it straight from a clone, for one session:
@@ -75,10 +77,10 @@ Connectors animate only while work flows: a turn is running, an agent is running
 
 | Command | Does |
 | --- | --- |
-| `/flightdeck` | open the pane |
-| `/flightdeck close` | close it |
-| `/flightdeck reset` | clear agents, checks, consults, log and the turn (cost, rate limits and compactions stay) |
-| `/flightdeck layout auto\|compact\|wide\|mini` | override the layout for this session |
+| `/kiem-dai` | open the pane |
+| `/kiem-dai close` | close it |
+| `/kiem-dai reset` | clear agents, checks, consults, log and the turn (cost, rate limits and compactions stay) |
+| `/kiem-dai layout auto\|compact\|wide\|mini` | override the layout for this session |
 
 Focus the pane with `ctrl+x tab`, then:
 
@@ -95,7 +97,7 @@ Focus the pane with `ctrl+x tab`, then:
 - **Main-screen terminal:** inline above the prompt, as the 8-row summary.
 - **Desktop app, VS Code, mobile:** the same panels, plus the agents drawn as an SVG time axis. VS Code and mobile can't animate, so connectors and clocks are static there. (The VS Code extension may show no pane at all yet: see [Troubleshooting](#troubleshooting).)
 
-With `openOnStart`, the pane opens by itself when a session starts, in terminals at least 144 columns wide; below that, `/flightdeck` opens it. Colours come from your Claude Code theme, so light, dark and colour-blind themes all read.
+With `openOnStart`, the pane opens by itself when a session starts, in terminals at least 144 columns wide; below that, `/kiem-dai` opens it. Colours come from your Claude Code theme, so light, dark and colour-blind themes all read.
 
 ## What it can reach
 
@@ -126,7 +128,7 @@ What it keeps: short summaries (a tool name plus a path or command, the start of
 
 ## Configure
 
-In `/config`, or under `pluginConfigs[<id>].options` in your user `settings.json`, where `<id>` is how Claude Code loaded the plugin: `flightdeck@claude-flightdeck` when installed from the marketplace, `flightdeck` (or `flightdeck@inline`) with `--plugin-dir`. An entry under another key, or in project settings (`.claude/settings.json`), is ignored without a warning. From a terminal, `claude plugin configure flightdeck@claude-flightdeck` lists the options and which are unset, and saves them with `--values-stdin`.
+In `/config`, or under `pluginConfigs[<id>].options` in your user `settings.json`, where `<id>` is how Claude Code loaded the plugin: `kiem-dai@kiem-dai` when installed from the marketplace, `flightdeck` (or `flightdeck@inline`) with `--plugin-dir`. An entry under another key, or in project settings (`.claude/settings.json`), is ignored without a warning. From a terminal, `claude plugin configure kiem-dai@kiem-dai` lists the options and which are unset, and saves them with `--values-stdin`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -147,22 +149,22 @@ In `/config`, or under `pluginConfigs[<id>].options` in your user `settings.json
 ## Troubleshooting
 
 **The pane doesn't appear.**
-- Check `claude --version` is 2.1.289 or later, then run `/reload-plugins` and `/flightdeck`. On an older version the transcript says `flightdeck: hooks module did not load: …`.
-- Below 144 columns, Claude Code won't seat a pane nobody asked for; `/flightdeck` opens it at any width.
-- Look in the transcript for a dim line starting `flightdeck:`. It names the hook that failed or the reason the pane was refused. Please [open an issue](https://github.com/scasella/claude-flightdeck/issues) with it.
+- Check `claude --version` is 2.1.289 or later, then run `/reload-plugins` and `/kiem-dai`. On an older version the transcript says `kiem-dai: hooks module did not load: …`.
+- Below 144 columns, Claude Code won't seat a pane nobody asked for; `/kiem-dai` opens it at any width.
+- Look in the transcript for a dim line starting `kiem-dai:`. It names the hook that failed or the reason the pane was refused. Please [open an issue](https://github.com/scasella/claude-flightdeck/issues) with it.
 - If the pane shows only `draw failed (…)`, its drawing hook threw; include that line in the issue too.
 
-**Nothing shows in the VS Code extension.** In one report its 2.1.296 build ran Flightdeck's hooks but showed no pane, and none for another mod either ([#5](https://github.com/scasella/claude-flightdeck/issues/5)). Run `claude` in VS Code's integrated terminal instead, then `/flightdeck`: an integrated terminal is usually narrower than the 144 columns the pane needs to open by itself.
+**Nothing shows in the VS Code extension.** In one report its 2.1.296 build ran Flightdeck's hooks but showed no pane, and none for another mod either ([#5](https://github.com/scasella/claude-flightdeck/issues/5)). Run `claude` in VS Code's integrated terminal instead, then `/kiem-dai`: an integrated terminal is usually narrower than the 144 columns the pane needs to open by itself.
 
 **Under a Team or Enterprise login, the permission mode is missing or stale, and compactions are estimated.** On a machine with managed settings, or in a session on a Team or Enterprise `/login`, Claude Code loads a built-in guard, `cc-plugin-sec-default`, that never runs a user-installed plugin's hooks on `classic.*` events or `session.compact` (see "Know which hooks of a user's mod don't run" in [Manage mods for your organization](https://code.claude.com/docs/en/plugins/mods/admin)). No other event a user's plugin can hook carries the permission mode except a subagent's start. So the main box shows no mode until a subagent starts, and then the mode as it was at that start. Until then, in auto mode the gate credits the calls the classifier cleared to `you`. Compactions are counted from the context Claude Code reports at each request instead, so the main box marks them `⟲~` and the log says `context compacted (estimated)` (see [What is inferred, not measured](#what-is-inferred-not-measured)). On 2.1.299 or later, `/plugin` shows a note naming those two hooks. The rest of the pane works. An administrator can let the hooks run by installing Flightdeck as one of the organization's own mods ([#23](https://github.com/scasella/claude-flightdeck/issues/23)).
 
-**Options seem ignored.** Check the key in your user `settings.json`: `pluginConfigs["flightdeck@claude-flightdeck"]` when installed, `pluginConfigs["flightdeck"]` with `--plugin-dir`. See [Configure](#configure).
+**Options seem ignored.** Check the key in your user `settings.json`: `pluginConfigs["kiem-dai@kiem-dai"]` when installed, `pluginConfigs["flightdeck"]` with `--plugin-dir`. See [Configure](#configure).
 
 **Colours look wrong.** Set `palette` to `pastel` (or `theme`) in `/config`.
 
 **It's too much motion.** Set `motion` to `off`.
 
-**Counters look stale after an update.** Run `/flightdeck reset`.
+**Counters look stale after an update.** Run `/kiem-dai reset`.
 
 ## How it works
 

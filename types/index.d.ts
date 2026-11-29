@@ -118,7 +118,7 @@ export type Roster = { architectTypes: string[] }
 
 declare module 'claude-code' {
   interface PluginState {
-    'flightdeck': {
+    'kiem-dai': {
       meta: { schemaVersion: number }
       main: Main
       usage: Usage

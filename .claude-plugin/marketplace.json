@@ -1,15 +1,15 @@
 {
-  "name": "claude-flightdeck",
+  "name": "kiem-dai",
   "metadata": {
-    "description": "Flightdeck: a live agent dashboard for Claude Code. Main model vitals, an on-call architect, every permission check, subagent cards and swimlanes, a turn receipt and a session log."
+    "description": "Kiếm Đài (a xianxia fork of Flightdeck): a live agent dashboard for Claude Code. Main model vitals, an on-call architect, every permission check, subagent cards and swimlanes, a turn receipt and a session log."
   },
   "owner": {
-    "name": "Stephen Casella",
-    "url": "https://github.com/scasella"
+    "name": "nghhung",
+    "url": "https://github.com/nghhung"
   },
   "plugins": [
     {
-      "name": "flightdeck",
+      "name": "kiem-dai",
       "source": "./",
       "description": "A live pane showing what your session's agents are doing, drawn only from real session events."
     }

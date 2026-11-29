@@ -302,11 +302,11 @@ const engine = (on: On) => {
 }
 
 const pane = (bodyColumns: number) => ({
-  plugin: 'flightdeck',
+  plugin: 'kiem-dai',
   component: 'Pane' as const,
-  requestId: 'flightdeck',
+  requestId: 'kiem-dai',
   props: {
-    title: 'Flightdeck',
+    title: 'Kiếm Đài',
     isFocused: true,
     bodyColumns,
     placement: 'dock' as const,
@@ -911,7 +911,7 @@ test('a resumed session reads its compaction window at start, and /clear leaves 
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   on('session.end', (_$, e) => ({ sessionId: e.sessionId }))
   on('session.measure', (_$, e) => ({ changed: e.changed }))
-  on('command.register', () => ({ value: { command: 'flightdeck' } }))
+  on('command.register', () => ({ value: { command: 'kiem-dai' } }))
   on('ui.open', () => ({ value: { isPlaced: true as const } }))
   // Resumed with 200k already in context.
   const asked = compactHost(on, { window: () => 1_000_000, compact: 400_000, tokens: 200_000 })

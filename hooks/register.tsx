@@ -82,24 +82,24 @@ import {
 } from './core'
 import type { Config, Panel } from './core'
 
-const PANE = 'flightdeck'
-const TITLE = 'Flightdeck'
+const PANE = 'kiem-dai'
+const TITLE = 'Kiếm Đài'
 
 
 // ---------------------------------------------------------------- state
 
-const meta = atom({ plugin: 'flightdeck', key: 'meta' } as const, { schemaVersion: SCHEMA_VERSION })
-const main = atom({ plugin: 'flightdeck', key: 'main' } as const, DEFAULT_MAIN)
-const usage = atom({ plugin: 'flightdeck', key: 'usage' } as const, DEFAULT_USAGE)
-const architect = atom({ plugin: 'flightdeck', key: 'architect' } as const, DEFAULT_ARCHITECT)
-const gate = atom({ plugin: 'flightdeck', key: 'gate' } as const, DEFAULT_GATE)
-const agents = atom({ plugin: 'flightdeck', key: 'agents' } as const, [])
-const loops = atom({ plugin: 'flightdeck', key: 'loops' } as const, [])
-const log = atom({ plugin: 'flightdeck', key: 'log' } as const, [])
-const turn = atom({ plugin: 'flightdeck', key: 'turn' } as const, DEFAULT_TURN)
-const receipt = atom({ plugin: 'flightdeck', key: 'receipt' } as const, null)
-const view = atom({ plugin: 'flightdeck', key: 'view' } as const, DEFAULT_VIEW)
-const roster = atom({ plugin: 'flightdeck', key: 'roster' } as const, DEFAULT_ROSTER)
+const meta = atom({ plugin: 'kiem-dai', key: 'meta' } as const, { schemaVersion: SCHEMA_VERSION })
+const main = atom({ plugin: 'kiem-dai', key: 'main' } as const, DEFAULT_MAIN)
+const usage = atom({ plugin: 'kiem-dai', key: 'usage' } as const, DEFAULT_USAGE)
+const architect = atom({ plugin: 'kiem-dai', key: 'architect' } as const, DEFAULT_ARCHITECT)
+const gate = atom({ plugin: 'kiem-dai', key: 'gate' } as const, DEFAULT_GATE)
+const agents = atom({ plugin: 'kiem-dai', key: 'agents' } as const, [])
+const loops = atom({ plugin: 'kiem-dai', key: 'loops' } as const, [])
+const log = atom({ plugin: 'kiem-dai', key: 'log' } as const, [])
+const turn = atom({ plugin: 'kiem-dai', key: 'turn' } as const, DEFAULT_TURN)
+const receipt = atom({ plugin: 'kiem-dai', key: 'receipt' } as const, null)
+const view = atom({ plugin: 'kiem-dai', key: 'view' } as const, DEFAULT_VIEW)
+const roster = atom({ plugin: 'kiem-dai', key: 'roster' } as const, DEFAULT_ROSTER)
 
 type ServerBlock = { type: string; id?: string; name?: string; tool_use_id?: string }
 
@@ -268,8 +268,8 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
-      name: 'flightdeck',
-      description: 'Flightdeck, the live agent dashboard: open, close, reset, or set the layout',
+      name: 'kiem-dai',
+      description: 'Kiếm Đài (Flightdeck), the live agent dashboard: open, close, reset, or set the layout',
       argumentHint: '[open|close|reset|layout auto|compact|wide|mini]',
     })
     await migrate($)
@@ -311,27 +311,27 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'flightdeck' }, async ($, e) => {
+  on('command.run', { command: 'kiem-dai' }, async ($, e) => {
     const [verb = 'open', arg = ''] = e.args.trim().split(/\s+/)
     if (verb === 'close') {
       await $.ui.close({ id: PANE })
-      return { text: 'Flightdeck closed.' }
+      return { text: 'Kiếm Đài closed.' }
     }
     if (verb === 'reset') {
       await resetAll($)
       await refreshStatus($, cfg)
-      return { text: 'Flightdeck reset.' }
+      return { text: 'Kiếm Đài reset.' }
     }
     if (verb === 'layout') {
       const layout: Layout | null = arg === 'compact' || arg === 'wide' || arg === 'auto' || arg === 'mini' ? arg : null
-      if (!layout) return { text: 'Usage: /flightdeck layout auto|compact|wide|mini' }
+      if (!layout) return { text: 'Usage: /kiem-dai layout auto|compact|wide|mini' }
       await update($, view, v => ({ ...normalize(DEFAULT_VIEW, v), layout }))
       const opened = await openPane($, cfg)
-      return { text: opened.isPlaced ? `Flightdeck layout: ${layout}.` : `Layout set to ${layout}; the pane is not shown yet: ${opened.reason}` }
+      return { text: opened.isPlaced ? `Kiếm Đài layout: ${layout}.` : `Layout set to ${layout}; the pane is not shown yet: ${opened.reason}` }
     }
     const opened = await openPane($, cfg)
-    if (!opened.isPlaced) return { text: `Flightdeck is not shown yet: ${opened.reason}` }
-    return { text: 'Flightdeck opened. Focus it with ctrl+x tab; 1-6 expand cards, f/s/o open the gate rows.' }
+    if (!opened.isPlaced) return { text: `Kiếm Đài is not shown yet: ${opened.reason}` }
+    return { text: 'Kiếm Đài opened. Focus it with ctrl+x tab; 1-6 expand cards, f/s/o open the gate rows.' }
   })
 
   on('classic.UserPromptSubmit', async ($, e, next) => {
@@ -671,7 +671,7 @@ export const register: Register = (on, options) => {
     const key = faultKey(e.surface, e.module)
     if (e.requestId === PANE && !faulted.has(key)) {
       faulted.add(key)
-      $.ui.log(`flightdeck: ${e.module} faulted on ${e.surface} (${e.phase}: ${e.reason}); drawing it without animation`)
+      $.ui.log(`kiem-dai: ${e.module} faulted on ${e.surface} (${e.phase}: ${e.reason}); drawing it without animation`)
       $.ui.invalidate('ui.render')
     }
     return next(e)

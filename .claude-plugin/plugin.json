@@ -1,13 +1,13 @@
 {
-  "name": "flightdeck",
-  "version": "0.6.2",
-  "description": "Flightdeck: a live agent dashboard for Claude Code. Main model vitals, an on-call architect, every permission check, subagent cards and swimlanes, a turn receipt and a session log, all from real session events",
+  "name": "kiem-dai",
+  "version": "1.0.0",
+  "description": "Kiếm Đài, a Vietnamese xianxia fork of Flightdeck by Stephen Casella: a live agent dashboard for Claude Code. Main model vitals, an on-call architect, every permission check, subagent cards and swimlanes, a turn receipt and a session log, all from real session events",
   "author": {
     "name": "Stephen Casella",
     "url": "https://github.com/scasella"
   },
-  "homepage": "https://github.com/scasella/claude-flightdeck",
-  "repository": "https://github.com/scasella/claude-flightdeck",
+  "homepage": "https://github.com/nghhung/claude-flightdeck",
+  "repository": "https://github.com/nghhung/claude-flightdeck",
   "license": "MIT",
   "keywords": [
     "claude-code",
