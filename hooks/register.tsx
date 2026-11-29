@@ -82,6 +82,8 @@ import {
 } from './core'
 import type { Config, Panel } from './core'
 
+// The Vietnamese titles carry an English gloss; below this width the gloss is dropped instead of cut.
+const LONG_TITLE_MIN_WIDTH = 64
 const PANE = 'kiem-dai'
 const TITLE = 'Kiếm Đài'
 
@@ -956,7 +958,7 @@ export const register: Register = (on, options) => {
         <Box flexDirection="column" borderStyle="round" borderColor={B(C.gate)} backgroundColor={C.panel} paddingX={1} width={w}>
           <Box justifyContent="space-between">
             <Text color={C.gate} bold wrap="truncate">
-              {gateTitle} · {L.permissions}
+              {w >= LONG_TITLE_MIN_WIDTH || !L.usesMoon ? `${gateTitle} · ${L.permissions}` : gateTitle}
             </Text>
             <Box flexShrink={0}>
               <Text dimColor>{`${s.total} ${L.checks}`}</Text>
@@ -1018,7 +1020,7 @@ export const register: Register = (on, options) => {
       const header = (
         <Box justifyContent="space-between" width={w}>
           <Text bold wrap="truncate">
-            {isNarrow ? L.agentsNarrow(running.length, cards.length) : L.agentsWide(running.length, cards.length)}
+            {isNarrow || (L.usesMoon && w < LONG_TITLE_MIN_WIDTH) ? L.agentsNarrow(running.length, cards.length) : L.agentsWide(running.length, cards.length)}
           </Text>
           {cards.length > 0 ? (
             <Box flexShrink={0}>
